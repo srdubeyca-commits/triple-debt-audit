@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Triple Debt Baseline Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --td-green:        #008a00;       /* TD signature green */
+    --td-green-dark:   #006c00;
+    --td-green-darker: #00531e;
+    --td-green-soft:   #e6f4e6;
+    --td-green-tint:   #f4faf4;
+
+    --ink:        #1c1c1c;            /* Body text - near black */
+    --ink-mid:    #3d3d3d;
+    --ink-dim:    #595959;            /* Secondary text */
+    --ink-faint:  #8a8a8a;            /* Tertiary / labels */
+
+    --bg:         #ffffff;            /* Pure white background */
+    --bg-soft:    #fafafa;            /* Subtle surface */
+    --bg-card:    #ffffff;            /* Card surface */
+    --bg-band:    #f5f7f4;            /* Section band */
+
+    --line:       #e6e6e6;            /* Hairlines */
+    --line-mid:   #cccccc;
+    --line-strong:#999999;
+
+    --red:        #c8102e;            /* TD-style red */
+    --yellow:     #e8a900;
+    --green-pos:  #008a00;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { font-size: 17px; }            /* Base size — readable */
+  @media (min-width: 768px) {
+    html { font-size: 18px; }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Sans 3', Arial, Helvetica, sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ============== TOP BAR (TD-style) ============== */
+  .top-bar {
+    background: var(--td-green);
+    color: #fff;
+    padding: 14px 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .top-bar-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    background: #fff;
+    color: var(--td-green);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .top-bar-meta {
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0.95;
+  }
+
+  /* ============== FRAME ============== */
+  .frame {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+
+  /* ============== HEADER ============== */
+  header.page-head {
+    padding-bottom: 32px;
+    border-bottom: 4px solid var(--td-green);
+    margin-bottom: 40px;
+  }
+  .doc-id {
+    font-size: 0.85rem;
+    color: var(--td-green-dark);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.8vw, 3.2rem);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  h1 span { color: var(--td-green); }
+
+  .subhead {
+    font-size: 1.15rem;
+    color: var(--ink-dim);
+    max-width: 60ch;
+    line-height: 1.55;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 32px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    font-size: 0.9rem;
+    color: var(--ink-faint);
+  }
+  .meta-item strong {
+    color: var(--ink);
+    font-weight: 700;
+    display: block;
+    font-size: 1.05rem;
+    margin-top: 2px;
+  }
+
+  /* ============== PROGRESS BAR ============== */
+  .progress-wrap {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    padding: 16px 0 14px;
+    margin: 0 0 32px;
+    z-index: 50;
+    border-bottom: 1px solid var(--line);
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    color: var(--ink-dim);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .progress-meta strong { color: var(--td-green); font-weight: 700; }
+  .progress-track {
+    height: 8px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--td-green);
+    width: 0%;
+    border-radius: 4px;
+    transition: width 0.4s cubic-bezier(.2,.7,.2,1);
+  }
+
+  /* ============== SECTION ============== */
+  .section { margin-bottom: 56px; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 0 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 28px;
+  }
+  .section-num {
+    background: var(--td-green);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 6px 10px;
+    border-radius: 3px;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .section-intro {
+    font-size: 1.1rem;
+    color: var(--ink-dim);
+    margin-bottom: 36px;
+    max-width: 64ch;
+  }
+  .section-intro .pill {
+    display: inline-block;
+    background: var(--td-green-soft);
+    color: var(--td-green-dark);
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  /* ============== CATEGORY ============== */
+  .category { margin-bottom: 44px; }
+  .category-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--td-green-tint);
+    border-left: 5px solid var(--td-green);
+    margin-bottom: 8px;
+  }
+  .category-glyph {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .category-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .category-tag {
+    margin-left: auto;
+    font-size: 0.9rem;
+    color: var(--ink-faint);
+    font-weight: 500;
+  }
+
+  /* ============== QUESTIONS ============== */
+  .question {
+    padding: 24px 0 28px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .question:last-child { border-bottom: none; }
+
+  .q-num {
+    background: var(--bg-band);
+    color: var(--td-green-dark);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 8px 0;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .q-text {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 20px;
+    font-weight: 500;
+    max-width: 70ch;
+  }
+
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    max-width: 600px;
+  }
+
+  .scale-opt { position: relative; cursor: pointer; }
+  .scale-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .scale-opt .box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 8px 12px;
+    border: 2px solid var(--line-mid);
+    background: #fff;
+    border-radius: 4px;
+    text-align: center;
+    transition: all 0.2s cubic-bezier(.2,.7,.2,1);
+    min-height: 84px;
+  }
+  .scale-opt:hover .box {
+    border-color: var(--td-green);
+    background: var(--td-green-tint);
+  }
+  .scale-opt .digit {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .scale-opt .label {
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    margin-top: 8px;
+    line-height: 1.2;
+    font-weight: 500;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+  }
+  .scale-opt input:checked + .box {
+    border-color: var(--td-green);
+    background: var(--td-green);
+  }
+  .scale-opt input:checked + .box .digit,
+  .scale-opt input:checked + .box .label {
+    color: #fff;
+  }
+
+  /* ============== QUALITATIVE ============== */
+  .qual-q {
+    margin-bottom: 32px;
+    padding: 24px;
+    background: var(--bg-band);
+    border-left: 5px solid var(--td-green);
+    border-radius: 0 4px 4px 0;
+  }
+  .qual-label {
+    font-size: 0.9rem;
+    color: var(--td-green-dark);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .qual-prompt {
+    font-size: 1.1rem;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 16px;
+    line-height: 1.5;
+    max-width: 68ch;
+  }
+  textarea {
+    width: 100%;
+    background: #fff;
+    border: 2px solid var(--line-mid);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    padding: 14px 16px;
+    border-radius: 4px;
+    resize: vertical;
+    min-height: 110px;
+    transition: border 0.2s;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--td-green);
+    box-shadow: 0 0 0 3px rgba(0,138,0,0.15);
+  }
+
+  /* ============== SUBMIT ZONE ============== */
+  .submit-zone {
+    margin-top: 48px;
+    padding: 36px 28px;
+    background: var(--td-green-tint);
+    border-radius: 6px;
+    border: 1px solid var(--td-green-soft);
+    text-align: center;
+  }
+  .submit-status {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .submit-status .ready { color: var(--td-green); }
+  .submit-status .incomplete { color: var(--ink-dim); }
+
+  .generate-btn {
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: 700;
+    background: var(--td-green);
+    border: 2px solid var(--td-green);
+    color: #fff;
+    padding: 16px 40px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s cubic-bezier(.2,.7,.2,1);
+    letter-spacing: 0.01em;
+  }
+  .generate-btn:hover:not(:disabled) {
+    background: var(--td-green-dark);
+    border-color: var(--td-green-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0,138,0,0.25);
+  }
+  .generate-btn:disabled {
+    background: var(--line-mid);
+    border-color: var(--line-mid);
+    color: #fff;
+    cursor: not-allowed;
+  }
+
+  /* ============== RESULTS ============== */
+  .results {
+    display: none;
+    margin-top: 56px;
+    animation: fade-up 0.6s cubic-bezier(.2,.7,.2,1);
+  }
+  .results.show { display: block; }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-header {
+    padding: 28px 0 24px;
+    border-top: 4px solid var(--td-green);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+  .results-tag {
+    font-size: 0.9rem;
+    color: var(--td-green-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .results-title {
+    font-size: clamp(1.7rem, 3.8vw, 2.6rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .results-title span { color: var(--td-green); }
+
+  .aggregate {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: 32px;
+    background: var(--td-green);
+    color: #fff;
+    border-radius: 6px;
+    margin-bottom: 40px;
+  }
+  .agg-score {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .agg-score .of {
+    font-size: 1.4rem;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+  .agg-label {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.9;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .agg-status {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .agg-meaning {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    opacity: 0.95;
+    max-width: 50ch;
+  }
+
+  /* status pills */
+  .status-healthy   { color: #c5f1c5; }   /* against green bg */
+  .status-drag      { color: #fff2c2; }
+  .status-bankrupt  { color: #ffd4cb; }
+
+  /* Breakdown */
+  .breakdown { margin-bottom: 40px; }
+  .breakdown-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--td-green);
+  }
+  .breakdown-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 90px;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .bd-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .bd-bar {
+    height: 12px;
+    background: var(--line);
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bd-bar-fill {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    background: var(--td-green);
+    border-radius: 6px;
+    transition: width 1s cubic-bezier(.2,.7,.2,1);
+  }
+  .bd-score {
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: right;
+    color: var(--ink);
+  }
+  .bd-score .frac { color: var(--ink-faint); font-size: 0.95rem; font-weight: 500; }
+
+  /* Intervention */
+  .intervention {
+    padding: 28px;
+    background: var(--bg-band);
+    border-left: 5px solid var(--td-green);
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 40px;
+  }
+  .intervention-label {
+    font-size: 0.9rem;
+    color: var(--td-green-dark);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .intervention-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .intervention-text {
+    font-size: 1.1rem;
+    color: var(--ink-dim);
+    line-height: 1.55;
+    max-width: 68ch;
+  }
+
+  /* Mitigations */
+  .mitigations { margin-bottom: 40px; }
+  .mitigations-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--td-green);
+    margin-bottom: 24px;
+  }
+  .mitigations-head h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .mitigations-head .count {
+    font-size: 0.95rem;
+    color: var(--td-green-dark);
+    font-weight: 700;
+  }
+  .mit-group { margin-bottom: 32px; }
+  .mit-group:last-child { margin-bottom: 0; }
+  .mit-cat {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line-mid);
+    display: flex;
+    justify-content: space-between;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .mit-cat .badge {
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .mit-card {
+    padding: 20px 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--red);
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 18px;
+    align-items: start;
+    border-radius: 0 4px 4px 0;
+  }
+  .mit-card.severity-mid { border-left-color: var(--yellow); }
+  .mit-card.severity-low { border-left-color: var(--green-pos); }
+
+  .mit-score-chip {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--red);
+    text-align: center;
+  }
+  .mit-card.severity-mid .mit-score-chip { color: var(--yellow); }
+  .mit-card.severity-low .mit-score-chip { color: var(--green-pos); }
+  .mit-score-chip .of {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-faint);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .mit-body { min-width: 0; }
+  .mit-issue {
+    font-size: 1.05rem;
+    color: var(--ink-dim);
+    line-height: 1.5;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dotted var(--line-mid);
+    font-weight: 500;
+  }
+  .mit-actions-label {
+    font-size: 0.85rem;
+    color: var(--td-green-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .mit-actions { list-style: none; padding: 0; margin: 0; }
+  .mit-actions li {
+    font-size: 1.05rem;
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 8px 0 8px 28px;
+    position: relative;
+  }
+  .mit-actions li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    color: var(--td-green);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .mit-empty {
+    padding: 32px;
+    background: var(--td-green-tint);
+    border: 1px solid var(--td-green-soft);
+    text-align: center;
+    color: var(--ink-dim);
+    font-size: 1.1rem;
+    border-radius: 6px;
+  }
+  .mit-empty .glyph {
+    display: block;
+    color: var(--td-green);
+    font-size: 2.4rem;
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+
+  /* Qualitative summary */
+  .qual-summary { margin-bottom: 40px; }
+  .qual-summary h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--td-green);
+  }
+  .qual-item {
+    margin-bottom: 18px;
+    padding: 18px 22px;
+    background: var(--bg-band);
+    border-left: 4px solid var(--td-green);
+    border-radius: 0 4px 4px 0;
+  }
+  .qual-item .lbl {
+    font-size: 0.9rem;
+    color: var(--td-green-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .qual-item .val {
+    font-size: 1.05rem;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .qual-item .val.empty {
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+
+  .reset-link {
+    text-align: center;
+    margin-top: 32px;
+  }
+  .reset-link a {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--td-green-dark);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .reset-link a:hover { color: var(--td-green); }
+
+  /* Footer */
+  footer {
+    background: #f5f5f5;
+    padding: 32px 24px;
+    margin-top: 64px;
+    border-top: 4px solid var(--td-green);
+  }
+  .footer-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.9rem;
+    color: var(--ink-dim);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    html { font-size: 16px; }
+    .frame { padding: 32px 18px 64px; }
+    .question { grid-template-columns: 48px 1fr; gap: 12px; }
+    .scale-opt .digit { font-size: 1.3rem; }
+    .scale-opt .label { font-size: 0.7rem; min-height: 32px; }
+    .scale-opt .box { padding: 10px 4px 8px; min-height: 76px; }
+    .aggregate { grid-template-columns: 1fr; gap: 16px; padding: 24px; text-align: center; }
+    .agg-score { font-size: 3.8rem; }
+    .breakdown-row { grid-template-columns: 1fr auto; gap: 8px 16px; }
+    .breakdown-row .bd-bar { grid-column: 1 / -1; }
+    .mit-card { grid-template-columns: 1fr; gap: 8px; }
+    .mit-score-chip { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="brand">
+      <span class="brand-mark">⊕</span>
+      <span>Engineering Health · Internal Diagnostic</span>
+    </div>
+    <div class="top-bar-meta">Confidential · Internal Use Only</div>
+  </div>
+</div>
+
+<div class="frame">
+
+  <header class="page-head">
+    <div class="doc-id">Document // TDB-A.01 — Operational Audit</div>
+    <h1>The Triple Debt <span>Baseline Audit</span></h1>
+    <p class="subhead">An operational instrument for measuring technical, process, and cultural debt across an engineering organization.</p>
+
+    <div class="meta-row">
+      <div class="meta-item">Revision <strong>2026.05</strong></div>
+      <div class="meta-item">Sections <strong>03</strong></div>
+      <div class="meta-item">Items <strong>12 + 3</strong></div>
+      <div class="meta-item">Duration <strong>~8 min</strong></div>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span>Completion</span>
+      <span><strong id="prog-count">0</strong> of 12 items answered</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <section class="section" id="sec-1">
+    <div class="section-head">
+      <div class="section-num">SECTION 01</div>
+      <div class="section-title">Quantitative Friction Index</div>
+    </div>
+    <p class="section-intro">
+      Rate each statement on a scale of <span class="pill">1 — Strongly Disagree</span> to <span class="pill">5 — Strongly Agree</span>.
+    </p>
+
+    <div class="category" data-category="technical">
+      <div class="category-head">
+        <span class="category-glyph">🛠</span>
+        <span class="category-name">Technical Debt Baseline</span>
+        <span class="category-tag">4 items</span>
+      </div>
+      <div class="q-list" data-cat="technical"></div>
+    </div>
+
+    <div class="category" data-category="process">
+      <div class="category-head">
+        <span class="category-glyph">⚙</span>
+        <span class="category-name">Process Debt Baseline</span>
+        <span class="category-tag">4 items</span>
+      </div>
+      <div class="q-list" data-cat="process"></div>
+    </div>
+
+    <div class="category" data-category="cultural">
+      <div class="category-head">
+        <span class="category-glyph">🤝</span>
+        <span class="category-name">Cultural Debt Baseline</span>
+        <span class="category-tag">4 items</span>
+      </div>
+      <div class="q-list" data-cat="cultural"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-num">SECTION 02</div>
+      <div class="section-title">Operational Deep-Dive</div>
+    </div>
+
+    <div class="qual-q">
+      <div class="qual-label">Q.01 — The Janitor Question</div>
+      <div class="qual-prompt">If leadership gave your team a dedicated, uninterrupted two-week sprint to fix one single thing that makes your daily work frustrating, what would it be?</div>
+      <textarea id="qual-1" placeholder="Type your response..."></textarea>
+    </div>
+
+    <div class="qual-q">
+      <div class="qual-label">Q.02 — The Hand-off Blocker</div>
+      <div class="qual-prompt">Think of the last time a feature was marked "code complete" but took more than 3 business days to actually reach a customer. What specific process or dependency caused that delay?</div>
+      <textarea id="qual-2" placeholder="Type your response..."></textarea>
+    </div>
+
+    <div class="qual-q">
+      <div class="qual-label">Q.03 — The Knowledge Silo Map</div>
+      <div class="qual-prompt">Name a specific codebase, service, or system that team members are terrified to touch because only one or two people truly understand how it works.</div>
+      <textarea id="qual-3" placeholder="Type your response..."></textarea>
+    </div>
+  </section>
+
+  <!-- SUBMIT ZONE -->
+  <div class="submit-zone">
+    <div class="submit-status" id="submit-status">
+      <span class="incomplete">⊘ Awaiting <span id="remaining">12</span> responses</span>
+    </div>
+    <button class="generate-btn" id="generate" disabled>Generate Baseline Score →</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+
+    <div class="results-header">
+      <div class="results-tag">Baseline Report Generated</div>
+      <div class="results-title">Your <span>Triple Debt</span> Profile</div>
+    </div>
+
+    <div class="aggregate">
+      <div class="agg-score">
+        <span id="agg-num">0.0</span><span class="of"> / 5.0</span>
+      </div>
+      <div>
+        <div class="agg-label">Aggregate Status</div>
+        <div class="agg-status" id="agg-status">—</div>
+        <div class="agg-meaning" id="agg-meaning">—</div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-title">Category Breakdown</div>
+      <div id="breakdown"></div>
+    </div>
+
+    <div class="intervention" id="intervention">
+      <div class="intervention-label">Required Leadership Intervention</div>
+      <div class="intervention-title" id="int-title">—</div>
+      <div class="intervention-text" id="int-text">—</div>
+    </div>
+
+    <div class="mitigations" id="mitigations">
+      <div class="mitigations-head">
+        <h3>Targeted Mitigations</h3>
+        <span class="count" id="mit-count">—</span>
+      </div>
+      <div id="mit-body"></div>
+    </div>
+
+    <div class="qual-summary">
+      <h3>Captured Qualitative Signal</h3>
+      <div class="qual-item">
+        <div class="lbl">The Janitor Question</div>
+        <div class="val" id="qs-1">—</div>
+      </div>
+      <div class="qual-item">
+        <div class="lbl">The Hand-off Blocker</div>
+        <div class="val" id="qs-2">—</div>
+      </div>
+      <div class="qual-item">
+        <div class="lbl">The Knowledge Silo Map</div>
+        <div class="val" id="qs-3">—</div>
+      </div>
+    </div>
+
+    <div class="reset-link">
+      <a id="reset">↺ Start a new audit</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>Triple Debt Baseline Instrument · v2026.05</span>
+    <span>Confidential — Internal Use Only</span>
+  </div>
+</footer>
+
+<script>
+  const questions = {
+    technical: [
+      {
+        text: "I can confidently push code to production without worrying that unrelated features or legacy modules will accidentally break.",
+        issue: "Deploys feel risky because the blast radius of any change is unknown.",
+        actions: [
+          "Introduce contract or integration tests at every module boundary that has caused regressions in the last 90 days.",
+          "Adopt feature flags for any change touching shared modules so rollback is one toggle, not one revert.",
+          "Stand up a pre-prod canary or shadow environment to surface cross-module breakage before customers do."
+        ]
+      },
+      {
+        text: "Our local development environment matches production closely, and a new engineer can set it up entirely in less than half a day.",
+        issue: "Onboarding and local iteration are slowed by environment drift.",
+        actions: [
+          "Containerize the dev environment (Docker Compose / devcontainers) so setup is a single command.",
+          "Write a one-page \u201cZero-to-Running\u201d guide and time a new hire through it quarterly \u2014 anything over 4 hours is a defect.",
+          "Pin and version core dependencies; treat drift between local and prod as a Sev-3 ticket."
+        ]
+      },
+      {
+        text: "We spend less than 30% of our active sprint cycles fixing bugs, managing production outages, or applying temporary patches to old systems.",
+        issue: "Unplanned work is consuming the sprint and crowding out roadmap delivery.",
+        actions: [
+          "Track unplanned-work ratio per sprint as a first-class metric; surface it in retros.",
+          "Reserve an explicit 20\u201330% debt budget per sprint and protect it from product encroachment.",
+          "Run a quarterly \u201cFix-It Week\u201d aimed at the top 5 sources of recurring incidents."
+        ]
+      },
+      {
+        text: "Our code repositories are well-architected and organized; I rarely have to write \"hacky\" or tightly coupled code just to make a feature work.",
+        issue: "Architecture is forcing workarounds, compounding debt with every feature.",
+        actions: [
+          "Commission an architecture review of the 2\u20133 services where workarounds cluster most.",
+          "Introduce ADRs (Architecture Decision Records) so structural choices are explicit and challengeable.",
+          "Allocate a dedicated refactor track per quarter with measurable exit criteria, not open-ended cleanup."
+        ]
+      }
+    ],
+    process: [
+      {
+        text: "Our team can ship a fully tested feature to our users without requiring manual approvals or hand-offs from stakeholders outside our immediate pod.",
+        issue: "Cross-team approvals are gating delivery and diluting pod ownership.",
+        actions: [
+          "Map the current approval chain end-to-end and remove every approval that hasn\u2019t blocked something in 90 days.",
+          "Push approval authority into the pod (security, legal, design) via embedded reviewers or pre-approved patterns.",
+          "Adopt continuous deployment for low-risk changes; gate only high-risk paths with manual review."
+        ]
+      },
+      {
+        text: "The meetings I attend on a weekly basis are highly efficient, have clear agendas, and are directly necessary for my day-to-day delivery.",
+        issue: "Meeting load is eroding focus time and signaling unclear ownership.",
+        actions: [
+          "Audit all recurring meetings; cancel any without a written agenda and a clear decision-maker.",
+          "Establish two \u201cno-meeting\u201d half-days per week, protected for all engineers.",
+          "Default to async updates (written status, Loom) for anything that isn\u2019t a live decision."
+        ]
+      },
+      {
+        text: "Our internal documentation (APIs, architectures, system setups) is accurate enough that I rarely have to interrupt a peer to ask how something works.",
+        issue: "Knowledge transfer happens via interruption, not documentation.",
+        actions: [
+          "Adopt a \u201cdocs-as-code\u201d standard: any non-trivial PR must update the relevant doc to merge.",
+          "Track top 10 most-asked questions in chat; turn each one into a canonical doc page.",
+          "Schedule a quarterly docs review owned by a rotating engineer; stale pages get archived or rewritten."
+        ]
+      },
+      {
+        text: "Our development compliance and ticketing processes (e.g., Jira tracking, release documentation) feel lightweight and support velocity rather than creating administrative drag.",
+        issue: "Ceremony around the work is starting to cost more than the work itself.",
+        actions: [
+          "Strip ticket templates back to: what, why, acceptance criteria. Move everything else to optional.",
+          "Automate release notes, changelogs, and compliance evidence from commits/PRs.",
+          "Run a \u201cprocess tax\u201d retro: measure hours/week spent on tracking overhead and set a reduction target."
+        ]
+      }
+    ],
+    cultural: [
+      {
+        text: "When a mistake or an outage happens in production, our team\u2019s entire focus is placed on fixing the system through blameless post-mortems, never on finger-pointing.",
+        issue: "Incident culture leans toward blame, which suppresses honest reporting.",
+        actions: [
+          "Adopt a written blameless post-mortem template; every Sev-1/2 produces one within 5 business days.",
+          "Have leadership publicly model accountability \u2014 owning systemic gaps rather than naming individuals.",
+          "Track action-item completion from post-mortems; unresolved items are themselves a debt signal."
+        ]
+      },
+      {
+        text: "Knowledge about our core architecture is well-distributed; we do not have single \"heroes\" who act as critical single points of failure (low \"bus factor\").",
+        issue: "Critical systems depend on a handful of people \u2014 a retention and continuity risk.",
+        actions: [
+          "Map bus-factor explicitly per service; anything at bus-factor=1 gets a named backup owner this quarter.",
+          "Mandate pair programming or shadowing on the riskiest 2\u20133 systems.",
+          "Rotate on-call across all engineers, not just the experts \u2014 forces knowledge transfer by necessity."
+        ]
+      },
+      {
+        text: "I feel entirely comfortable logging organizational, technical, or process friction in our backlog without worrying about leadership or product pushback.",
+        issue: "Engineers don\u2019t feel safe naming friction, so the backlog under-represents real pain.",
+        actions: [
+          "Create a dedicated \u201cFriction Log\u201d in the backlog with no approval needed to file.",
+          "Have leadership publicly review and triage the top friction items each month.",
+          "Run anonymous quarterly friction surveys; compare results to the visible backlog to detect a reporting gap."
+        ]
+      },
+      {
+        text: "Our engineering team maintains a healthy, sustainable pace of work; burnout is actively monitored and prevented by management.",
+        issue: "Pace is unsustainable; burnout risk is real and largely invisible to leadership.",
+        actions: [
+          "Track leading indicators: after-hours commits, PTO usage, on-call load. Review monthly.",
+          "Enforce on-call rotation caps and a recovery day after any Sev-1 weekend incident.",
+          "Build explicit slack into sprint capacity (target ~80% load) so unplanned work doesn\u2019t crush plans."
+        ]
+      }
+    ]
+  };
+
+  const scaleLabels = ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree'];
+
+  const categoryNames = {
+    technical: 'Technical Debt',
+    process:   'Process Debt',
+    cultural:  'Cultural Debt'
+  };
+
+  let qIndex = 0;
+
+  Object.keys(questions).forEach(cat => {
+    const list = document.querySelector(`.q-list[data-cat="${cat}"]`);
+    questions[cat].forEach((q, idx) => {
+      qIndex++;
+      const num = String(qIndex).padStart(2, '0');
+      const qDiv = document.createElement('div');
+      qDiv.className = 'question';
+      qDiv.innerHTML = `
+        <div class="q-num">Q.${num}</div>
+        <div>
+          <div class="q-text">${q.text}</div>
+          <div class="scale" data-cat="${cat}" data-q="${qIndex}" data-idx="${idx}">
+            ${[1,2,3,4,5].map(v => `
+              <label class="scale-opt">
+                <input type="radio" name="q-${qIndex}" value="${v}" data-cat="${cat}" data-idx="${idx}">
+                <div class="box">
+                  <div class="digit">${v}</div>
+                  <div class="label">${scaleLabels[v-1]}</div>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      list.appendChild(qDiv);
+    });
+  });
+
+  const TOTAL = 12;
+  const radios = document.querySelectorAll('input[type="radio"]');
+  const progFill = document.getElementById('prog-fill');
+  const progCount = document.getElementById('prog-count');
+  const submitStatus = document.getElementById('submit-status');
+  const generateBtn = document.getElementById('generate');
+
+  function answeredCount() {
+    const groups = {};
+    radios.forEach(r => { if (r.checked) groups[r.name] = true; });
+    return Object.keys(groups).length;
+  }
+
+  function updateProgress() {
+    const n = answeredCount();
+    const pct = (n / TOTAL) * 100;
+    progFill.style.width = pct + '%';
+    progCount.textContent = n;
+
+    if (n === TOTAL) {
+      generateBtn.disabled = false;
+      submitStatus.innerHTML = '<span class="ready">✓ All quantitative items captured — ready to generate</span>';
+    } else {
+      generateBtn.disabled = true;
+      submitStatus.innerHTML = `<span class="incomplete">⊘ Awaiting <span>${TOTAL - n}</span> more response${TOTAL - n === 1 ? '' : 's'}</span>`;
+    }
+  }
+
+  radios.forEach(r => r.addEventListener('change', updateProgress));
+
+  function getCategoryScore(cat) {
+    let sum = 0, count = 0;
+    document.querySelectorAll(`input[data-cat="${cat}"]:checked`).forEach(r => {
+      sum += parseInt(r.value, 10);
+      count++;
+    });
+    return count ? sum / count : 0;
+  }
+
+  function statusFor(score) {
+    if (score >= 4.0) {
+      return {
+        label: 'Healthy Flow',
+        cls: 'status-healthy',
+        meaning: 'The organization effectively balances debt. Infrastructure is sound, processes are lean, and the team feels safe.',
+        intTitle: 'Maintain Pace',
+        intText: 'Keep your current structures intact. Protect the 70/30 innovation-to-debt capacity ratio to ensure things don\u2019t decay.'
+      };
+    } else if (score >= 3.0) {
+      return {
+        label: 'Accumulating Drag',
+        cls: 'status-drag',
+        meaning: 'Warning zone. Hidden liabilities are beginning to outpace maintenance. Teams are starting to spend more time fighting the system than building.',
+        intTitle: 'Adjust Budgets',
+        intText: 'Increase the local pod debt budget to 40% for the next two sprints. Direct teams to use the qualitative signal above to clear immediate bottlenecks.'
+      };
+    } else {
+      return {
+        label: 'Systemic Bankruptcy',
+        cls: 'status-bankrupt',
+        meaning: 'Critical zone. High friction. Code quality is degrading, heavy process red tape is paralyzing delivery, and retention risk is high.',
+        intTitle: 'Freeze Feature Delivery',
+        intText: 'Halt non-essential feature work immediately. Deploy specialized Platform and Flow task forces to automate broken governance and rebuild failing core infrastructure.'
+      };
+    }
+  }
+
+  function severityClass(score) {
+    if (score <= 2) return 'severity-high';
+    if (score === 3) return 'severity-mid';
+    return 'severity-low';
+  }
+
+  function buildMitigations() {
+    const body = document.getElementById('mit-body');
+    const countEl = document.getElementById('mit-count');
+    body.innerHTML = '';
+
+    const flagged = { technical: [], process: [], cultural: [] };
+    Object.keys(questions).forEach(cat => {
+      questions[cat].forEach((q, idx) => {
+        const input = document.querySelector(`input[data-cat="${cat}"][data-idx="${idx}"]:checked`);
+        if (input) {
+          const score = parseInt(input.value, 10);
+          if (score <= 3) flagged[cat].push({ q, score });
+        }
+      });
+    });
+
+    const total = flagged.technical.length + flagged.process.length + flagged.cultural.length;
+    countEl.textContent = total === 0 ? '0 items flagged' : `${total} item${total === 1 ? '' : 's'} flagged`;
+
+    if (total === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'mit-empty';
+      empty.innerHTML = '<span class="glyph">✓</span>No items scored at or below the threshold of 3. Maintain current practices and protect the 70/30 innovation-to-debt ratio.';
+      body.appendChild(empty);
+      return;
+    }
+
+    Object.keys(flagged).forEach(cat => flagged[cat].sort((a, b) => a.score - b.score));
+
+    Object.keys(flagged).forEach(cat => {
+      if (flagged[cat].length === 0) return;
+      const group = document.createElement('div');
+      group.className = 'mit-group';
+      group.innerHTML = `
+        <div class="mit-cat">
+          <span>${categoryNames[cat]}</span>
+          <span class="badge">${flagged[cat].length} flagged</span>
+        </div>
+      `;
+      flagged[cat].forEach(({ q, score }) => {
+        const card = document.createElement('div');
+        card.className = 'mit-card ' + severityClass(score);
+        card.innerHTML = `
+          <div class="mit-score-chip">
+            ${score}<span class="of">of 5</span>
+          </div>
+          <div class="mit-body">
+            <div class="mit-issue">${q.issue}</div>
+            <div class="mit-actions-label">Recommended Actions</div>
+            <ul class="mit-actions">
+              ${q.actions.map(a => `<li>${a}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        group.appendChild(card);
+      });
+      body.appendChild(group);
+    });
+  }
+
+  generateBtn.addEventListener('click', () => {
+    const scores = {
+      technical: getCategoryScore('technical'),
+      process:   getCategoryScore('process'),
+      cultural:  getCategoryScore('cultural')
+    };
+    const agg = (scores.technical + scores.process + scores.cultural) / 3;
+    const meta = statusFor(agg);
+
+    document.getElementById('agg-num').textContent = agg.toFixed(2);
+    const aggStatus = document.getElementById('agg-status');
+    aggStatus.textContent = meta.label;
+    aggStatus.className = 'agg-status ' + meta.cls;
+    document.getElementById('agg-meaning').textContent = meta.meaning;
+
+    const bd = document.getElementById('breakdown');
+    bd.innerHTML = '';
+    Object.keys(scores).forEach(cat => {
+      const s = scores[cat];
+      const pct = (s / 5) * 100;
+      const row = document.createElement('div');
+      row.className = 'breakdown-row';
+      row.innerHTML = `
+        <div class="bd-name">${categoryNames[cat]}</div>
+        <div class="bd-bar"><div class="bd-bar-fill" data-w="${pct}"></div></div>
+        <div class="bd-score">${s.toFixed(2)}<span class="frac"> / 5</span></div>
+      `;
+      bd.appendChild(row);
+    });
+
+    document.getElementById('int-title').textContent = meta.intTitle;
+    document.getElementById('int-text').textContent = meta.intText;
+
+    buildMitigations();
+
+    [1,2,3].forEach(i => {
+      const v = document.getElementById(`qual-${i}`).value.trim();
+      const target = document.getElementById(`qs-${i}`);
+      if (v) {
+        target.textContent = '\u201C' + v + '\u201D';
+        target.classList.remove('empty');
+      } else {
+        target.textContent = '(no response provided)';
+        target.classList.add('empty');
+      }
+    });
+
+    document.getElementById('results').classList.add('show');
+
+    setTimeout(() => {
+      document.querySelectorAll('.bd-bar-fill').forEach(b => {
+        b.style.width = b.dataset.w + '%';
+      });
+    }, 80);
+
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    radios.forEach(r => r.checked = false);
+    document.querySelectorAll('textarea').forEach(t => t.value = '');
+    document.getElementById('results').classList.remove('show');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  updateProgress();
+</script>
+</body>
+</html>
